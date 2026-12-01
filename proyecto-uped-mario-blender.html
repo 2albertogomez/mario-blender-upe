@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diseño y Renderizado en Blender · Mario Bros | UPED Tecnologías Inmersivas</title>
+  <meta name="description" content="Proyecto universitario de la Universidad Pedagógica de El Salvador (UPED), asignatura Tecnologías Inmersivas, Ciclo II / 2026 — Bryan Alberto Monzon Gomez." />
+  <style>
+    :root {
+      --bg: #FBF9F5;
+      --surface: #FFFFFF;
+      --surface-muted: #F3EFE7;
+      --text: #1C1917;
+      --text-muted: #57534E;
+      --border: #E5E0D5;
+      --accent: #B91C1C;
+      --accent-soft: rgba(185, 28, 28, 0.08);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+    }
+
+    html.dark {
+      --bg: #111113;
+      --surface: #18181B;
+      --surface-muted: #202024;
+      --text: #F4F4F5;
+      --text-muted: #A1A1AA;
+      --border: #27272A;
+      --accent: #F87171;
+      --accent-soft: rgba(248, 113, 113, 0.12);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1, h2, h3 { font-family: var(--font-serif); line-height: 1.25; margin-top: 0; text-wrap: balance; }
+    p { margin: 0 0 1rem; max-width: 72ch; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1320px; margin: 0 auto; padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+    .brand { font-family: var(--font-serif); font-weight: 700; font-size: 1.05rem; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+    .topnav { display: flex; align-items: center; gap: 1.5rem; overflow-x: auto; }
+    .topnav a { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+    .topnav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 5px; }
+    .theme-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+    .layout { max-width: 1320px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 3rem; align-items: start; }
+    .sidebar { position: sticky; top: 4.75rem; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow); }
+    .sidebar-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+    .toc-link { display: flex; align-items: baseline; gap: 0.55rem; padding: 0.42rem 0.6rem; border-radius: 6px; font-size: 0.86rem; color: var(--text-muted); }
+    .toc-link:hover, .toc-link.active { background: var(--accent-soft); color: var(--accent); text-decoration: none; font-weight: 600; }
+    .toc-num { font-family: var(--font-mono); font-size: 0.78rem; opacity: 0.8; }
+    .print-btn { margin-top: 1rem; width: 100%; padding: 0.55rem 0.9rem; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+
+    main { min-width: 0; display: flex; flex-direction: column; gap: 3.5rem; }
+    .doc-section { padding-bottom: 3rem; border-bottom: 1px solid var(--border); scroll-margin-top: 5.5rem; }
+    .doc-section:last-of-type { border-bottom: none; }
+    .section-kicker { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); margin-bottom: 0.35rem; font-weight: 600; }
+    .section-heading { font-size: clamp(1.65rem, 2.5vw, 2.2rem); margin-bottom: 1.25rem; }
+
+    .cover-card, .card, .objective-box, .asset-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); }
+    .cover-card { padding: 2.25rem; }
+    .cover-header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.75rem; }
+    .institution-name { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; margin: 0 0 0.25rem; }
+    .meta-line { font-size: 0.9rem; color: var(--text-muted); }
+    .cover-title { font-size: clamp(1.9rem, 3.2vw, 2.75rem); margin-bottom: 1rem; }
+    .cover-lead { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1.75rem; }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem 1.5rem; padding: 1.25rem 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+    .meta-item dt { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.2rem; }
+    .meta-item dd { margin: 0; font-size: 0.95rem; font-weight: 600; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+    .objective-box { margin-bottom: 1.5rem; }
+    .objective-list { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .asset-list { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1.5rem; }
+    .asset-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1rem; }
+    .asset-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem 1.5rem; }
+    .asset-col h4 { margin: 0 0 0.35rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .asset-col p { font-size: 0.93rem; margin: 0; }
+
+    .table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+    .media-figure { margin: 0; }
+    .media-frame { width: 100%; border: 1px solid var(--border); border-radius: var(--radius); background: #18181B; overflow: hidden; }
+    .aspect-16-9 { aspect-ratio: 16 / 9; }
+    .aspect-4-3 { aspect-ratio: 4 / 3; }
+    .media-img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .figure-caption { margin-top: 0.55rem; font-family: var(--font-serif); font-style: italic; font-size: 0.84rem; color: var(--text-muted); }
+
+    .apa-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+    .apa-item { padding-left: 2rem; text-indent: -2rem; font-size: 0.95rem; max-width: 75ch; }
+
+    footer { max-width: 1320px; margin: 0 auto; padding: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; gap: 2rem; } .sidebar { position: static; } .toc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); } .topnav { display: none; } }
+    @media print { .topbar, .sidebar, .print-btn, .theme-btn { display: none !important; } .layout { grid-template-columns: 1fr; padding: 0; } .doc-section { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#portada" class="brand">UPED · Tecnologías Inmersivas</a>
+      <nav class="topnav" aria-label="Navegación rápida">
+        <a href="#portada">Portada</a>
+        <a href="#introduccion">Introducción</a>
+        <a href="#descripcion">Escena 3D</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#anexos">Anexos</a>
+      </nav>
+      <button type="button" class="theme-btn" id="themeToggle">Modo oscuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Índice del documento">
+      <div class="sidebar-title">Índice Académico</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#portada"><span class="toc-num">01</span> Portada</a></li>
+        <li><a class="toc-link" href="#introduccion"><span class="toc-num">02</span> Introducción</a></li>
+        <li><a class="toc-link" href="#objetivos"><span class="toc-num">03</span> Objetivos</a></li>
+        <li><a class="toc-link" href="#problema"><span class="toc-num">04</span> Planteamiento del Problema</a></li>
+        <li><a class="toc-link" href="#justificacion"><span class="toc-num">05</span> Justificación</a></li>
+        <li><a class="toc-link" href="#descripcion"><span class="toc-num">06</span> Descripción</a></li>
+        <li><a class="toc-link" href="#resultados"><span class="toc-num">07</span> Resultados</a></li>
+        <li><a class="toc-link" href="#conclusiones"><span class="toc-num">08</span> Conclusiones</a></li>
+        <li><a class="toc-link" href="#bibliografia"><span class="toc-num">09</span> Bibliografía</a></li>
+        <li><a class="toc-link" href="#anexos"><span class="toc-num">10</span> Anexos</a></li>
+      </ul>
+      <button type="button" class="print-btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </aside>
+
+    <main>
+      <section id="portada" class="doc-section">
+        <div class="section-kicker">01. Portada Institucional</div>
+        <article class="cover-card">
+          <div class="cover-header">
+            <p class="institution-name">Universidad Pedagógica de El Salvador “Dr. Luis Alonso Aparicio” (UPED)</p>
+            <div class="meta-line">Asignatura: Tecnologías Inmersivas · Ciclo II / 2026 · Entrega: 2 de diciembre de 2026</div>
+          </div>
+          <h1 class="cover-title">Diseño y Renderizado de una Escena del Videojuego Mario Bros Utilizando Blender</h1>
+          <p class="cover-lead">Informe técnico y exhibición visual del entorno tridimensional recreado en Blender, integrando modelado poligonal, materiales PBR, vegetación instanciada e iluminación escénica en Cycles.</p>
+          <dl class="meta-grid">
+            <div class="meta-item"><dt>Estudiante / Integrante</dt><dd>Bryan Alberto Monzon Gomez</dd></div>
+            <div class="meta-item"><dt>Carnet Universitario</dt><dd>MG-41676-17</dd></div>
+            <div class="meta-item"><dt>Docente Titular</dt><dd>Ing. Elvis Martínez</dd></div>
+            <div class="meta-item"><dt>Ciclo Académico</dt><dd>Ciclo II / 2026</dd></div>
+            <div class="meta-item"><dt>Fecha de Entrega</dt><dd>2 de diciembre de 2026</dd></div>
+          </dl>
+          <figure class="media-figure">
+            <div class="media-frame aspect-16-9"><img src="./assets/aistudio/image_7fe03abf.png" alt="Render final de la escena Mario Bros en Blender" class="media-img" /></div>
+            <figcaption class="figure-caption">Figura 1. Render final desarrollado en Blender (Cycles) mostrando el hongo Super Mushroom, tubería verde, Bob-omb, césped e iluminación con profundidad de campo.</figcaption>
+          </figure>
+        </article>
+      </section>
+
+      <section id="introduccion" class="doc-section">
+        <div class="section-kicker">02. Contexto Teórico</div>
+        <h2 class="section-heading">Introducción</h2>
+        <p>Las tecnologías inmersivas comprenden la Realidad Virtual (RV), Realidad Aumentada (RA) y Realidad Mixta (RM), sustentadas en el modelado y renderizado tridimensional. En este proyecto se utiliza <strong>Blender</strong> para recrear una escena inspirada en <em>Mario Bros.</em> integrando hongo, tubería verde, Bob-omb, césped e iluminación en Cycles.</p>
+      </section>
+
+      <section id="objetivos" class="doc-section">
+        <div class="section-kicker">03. Propósitos del Proyecto</div>
+        <h2 class="section-heading">Objetivos</h2>
+        <div class="objective-box"><h3>Objetivo General</h3><p>Diseñar, modelar, texturizar, iluminar y renderizar una escena tridimensional inspirada en el videojuego Mario Bros mediante Blender, aplicando topología poligonal, materiales PBR e iluminación escénica en tecnologías inmersivas.</p></div>
+        <div class="objective-box"><h3>Objetivos Específicos</h3><ol class="objective-list"><li>Modelar el hongo, tubería verde, Bob-omb y césped con topología limpia.</li><li>Configurar sombreadores Principled BSDF diferenciados.</li><li>Implementar iluminación direccional y cámara con profundidad de campo.</li><li>Renderizar en Cycles (GPU Compute) y documentar resultados.</li></ol></div>
+      </section>
+
+      <section id="problema" class="doc-section">
+        <div class="section-kicker">04. Análisis de la Problemática</div>
+        <h2 class="section-heading">Planteamiento del Problema</h2>
+        <p>Construir escenas 3D convincentes exige dominar geometría limpia, respuesta de materiales ante la luz y organización de colecciones y cámara dentro de Blender.</p>
+      </section>
+
+      <section id="justificacion" class="doc-section">
+        <div class="section-kicker">05. Relevancia Académica y Profesional</div>
+        <h2 class="section-heading">Justificación</h2>
+        <p>Aprender modelado y renderizado 3D con software libre como Blender fortalece la formación en tecnologías inmersivas para crear activos reutilizables en RV, RA y simulación educativa.</p>
+      </section>
+
+      <section id="descripcion" class="doc-section">
+        <div class="section-kicker">06. Desarrollo Técnico en Blender</div>
+        <h2 class="section-heading">Descripción de la Escena y Activos 3D</h2>
+        <div class="asset-list">
+          <article class="asset-card"><div class="asset-header"><h3>01. Hongo — Super Mushroom (Seta)</h3></div><p>Modelado orgánico suavizado con sombrero rojo satinado, manchas blancas, tallo crema y ojos oscuros en primer plano.</p></article>
+          <article class="asset-card"><div class="asset-header"><h3>02. Tubería Verde — Warp Pipe (Tuberia)</h3></div><p>Cilindro con reborde extruido y acabado verde esmeralda semi-brillante que aporta equilibrio vertical en el plano medio.</p></article>
+          <article class="asset-card"><div class="asset-header"><h3>03. Bob-omb (Bomba)</h3></div><p>Cuerpo esférico negro satinado con ojos blancos, mecha curvada superior, llave de cuerda dorada trasera y pies redondeados.</p></article>
+          <article class="asset-card"><div class="asset-header"><h3>04. Césped e Iluminación (suelo + Hiervass + Area + Camera)</h3></div><p>Terreno poblado con variantes Hierva 1–3, luz de área direccional, entorno HDRI y cámara con profundidad de campo en Cycles.</p></article>
+        </div>
+      </section>
+
+      <section id="resultados" class="doc-section">
+        <div class="section-kicker">07. Evidencias de Renderizado y Logros</div>
+        <h2 class="section-heading">Resultados</h2>
+        <div class="table-wrap"><table><thead><tr><th>Parámetro Técnico</th><th>Configuración</th></tr></thead><tbody><tr><td>Motor de Renderizado</td><td>Cycles (GPU Compute)</td></tr><tr><td>Reducción de Ruido</td><td>Noise Threshold + Denoise activos</td></tr><tr><td>Colecciones y Objetos</td><td>Area, Bomba, Camera, Seta, suelo, Tuberia, Hiervass (Hierva 1–3)</td></tr></tbody></table></div>
+        <div class="card-grid">
+          <figure class="media-figure"><div class="media-frame aspect-4-3"><img src="./assets/aistudio/image_69099d0b.png" alt="Activos en Layout" class="media-img" /></div><figcaption class="figure-caption">Figura 2. Activos individuales en Object Mode.</figcaption></figure>
+          <figure class="media-figure"><div class="media-frame aspect-4-3"><img src="./assets/aistudio/image_cc9b54a2.png" alt="Escena en Cycles y Outliner" class="media-img" /></div><figcaption class="figure-caption">Figura 3. Previsualización Cycles y panel Outliner.</figcaption></figure>
+          <figure class="media-figure"><div class="media-frame aspect-4-3"><img src="./assets/aistudio/image_7fe03abf.png" alt="Render final en Cycles" class="media-img" /></div><figcaption class="figure-caption">Figura 4. Render final con profundidad de campo.</figcaption></figure>
+        </div>
+      </section>
+
+      <section id="conclusiones" class="doc-section">
+        <div class="section-kicker">08. Síntesis Académica</div>
+        <h2 class="section-heading">Conclusiones</h2>
+        <p>El proyecto consolidó el dominio del flujo de trabajo en Blender (modelado, materiales, iluminación y render en Cycles) como base técnica para experiencias inmersivas.</p>
+      </section>
+
+      <section id="bibliografia" class="doc-section">
+        <div class="section-kicker">09. Referencias Académicas (APA 7.ª ed.)</div>
+        <h2 class="section-heading">Bibliografía</h2>
+        <ul class="apa-list">
+          <li class="apa-item">Azuma, R. T. (1997). A survey of augmented reality. <em>Presence: Teleoperators and Virtual Environments</em>, 6(4), 355–385.</li>
+          <li class="apa-item">Blender Foundation. (2026). <em>Blender Reference Manual</em>. https://docs.blender.org/manual/en/latest/</li>
+          <li class="apa-item">Sherman, W. R., &amp; Craig, A. B. (2018). <em>Understanding Virtual Reality: Interface, Application, and Design</em> (2.ª ed.). Morgan Kaufmann.</li>
+        </ul>
+      </section>
+
+      <section id="anexos" class="doc-section">
+        <div class="section-kicker">10. Evidencias del Proceso en Blender</div>
+        <h2 class="section-heading">Anexos</h2>
+        <div class="card-grid">
+          <figure class="media-figure"><div class="media-frame aspect-4-3"><img src="./assets/aistudio/image_69099d0b.png" alt="Anexo A: Layout" class="media-img" /></div><figcaption class="figure-caption">Anexo A. Activos individuales en Layout antes del ensamblado.</figcaption></figure>
+          <figure class="media-figure"><div class="media-frame aspect-4-3"><img src="./assets/aistudio/image_cc9b54a2.png" alt="Anexo B: Outliner y Cycles" class="media-img" /></div><figcaption class="figure-caption">Anexo B. Panel Outliner y configuración Cycles GPU Compute.</figcaption></figure>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Universidad Pedagógica de El Salvador (UPED) · Tecnologías Inmersivas · Ciclo II / 2026</span>
+    <span>Bryan Alberto Monzon Gomez (MG-41676-17) · Docente: Ing. Elvis Martínez</span>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById('themeToggle');
+      if (localStorage.getItem('uped_theme') === 'dark') {
+        root.classList.add('dark');
+        if (toggle) toggle.textContent = 'Modo claro';
+      }
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          var isDark = root.classList.toggle('dark');
+          localStorage.setItem('uped_theme', isDark ? 'dark' : 'light');
+          toggle.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
